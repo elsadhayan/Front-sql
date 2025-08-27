@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 export interface Inscripcion {
   id: number;
   alumno_id: number;
+  alumno?:string;
   taller: string | null;
   fecha_inscripcion: string | null;
   estado: 'pendiente' | 'aceptada' | 'rechazada';

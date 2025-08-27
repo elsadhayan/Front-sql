@@ -25,9 +25,9 @@ export class AppComponent implements OnInit {
     this.http.get<any>('http://127.0.0.1:8000/api/ping').subscribe({
       next: (res) => {
         this.mensaje = res?.mensaje ?? res?.message ?? (res?.ok ? 'ok' : '');
-        console.log('Ping:', this.mensaje, res);
+
       },
-      error: (err) => console.error('Error al conectar con Laravel:', err)
+
     });
 
     // Mostrar/ocultar navbar según la ruta

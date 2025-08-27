@@ -1,4 +1,3 @@
-// src/app/registro/estatus-inscripciones/estatus-inscripciones.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,19 +18,31 @@ export class EstatusInscripcionesComponent implements OnInit {
 
   constructor(private router: Router, private insSrv: InscripcionService) {}
 
-  ngOnInit(): void {
-    this.cargar();
-  }
+  ngOnInit(): void { this.cargar(); }
 
-  cargar() {
+  cargar(): void {
     this.loading = true;
+
     this.insSrv.misInscripciones().subscribe({
-      next: data => { this.inscripciones = data; this.loading = false; },
-      error: _ => { this.loading = false; }
+      next: (data) => {
+        const list = (data || []) as Inscripcion[];
+
+        // ✅ SOLO inscripciones (no reinscripciones)
+        this.inscripciones = list
+          .filter(i => this.esInscripcion(i.tipo_pago ?? ''))
+          .sort((a, b) => {
+            const da = a.fecha_inscripcion ? new Date(a.fecha_inscripcion).getTime() : 0;
+            const db = b.fecha_inscripcion ? new Date(b.fecha_inscripcion).getTime() : 0;
+            return db - da; // más recientes primero
+          });
+
+        this.loading = false;
+      },
+      error: () => { this.loading = false; }
     });
   }
 
-  // La más reciente para la tarjeta principal
+  // Helpers visuales
   get ultima(): Inscripcion | null {
     return this.inscripciones.length ? this.inscripciones[0] : null;
   }
@@ -51,7 +62,14 @@ export class EstatusInscripcionesComponent implements OnInit {
     }
   }
 
-  irPagos() { this.router.navigate(['/mis-pagos']); }
+  private norm(v?: string): string {
+    return (v || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .trim().toLowerCase();
+  }
+  private esInscripcion(value: string): boolean {
+    return this.norm(value) === 'inscripcion';
+  }
 
-
+  irPagos(): void { this.router.navigate(['/mis-pagos']); }
 }

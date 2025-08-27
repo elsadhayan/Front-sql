@@ -22,24 +22,29 @@ export class EstatusReinscripcionesComponent implements OnInit {
     this.cargar();
   }
 
-  cargar() {
+  cargar(): void {
     this.loading = true;
+
     this.insSrv.misInscripciones().subscribe({
       next: (data) => {
-        this.reinscripciones = data || [];
+        const list = (data || []) as Inscripcion[];
+
+        // Solo "reinscripcion" (tolerante a acentos / espacios / null)
+        this.reinscripciones = list
+          .filter(i => this.esReinscripcion(i.tipo_pago ?? ''))
+          .sort((a, b) => {
+            const da = a.fecha_inscripcion ? new Date(a.fecha_inscripcion).getTime() : 0;
+            const db = b.fecha_inscripcion ? new Date(b.fecha_inscripcion).getTime() : 0;
+            return db - da; // más recientes primero
+          });
+
         this.loading = false;
       },
-      error: () => {
-        this.loading = false;
-      }
+      error: () => { this.loading = false; }
     });
   }
 
-  // La reinscripción más reciente
-  get ultima(): Inscripcion | null {
-    return this.reinscripciones.length ? this.reinscripciones[0] : null;
-  }
-
+  // ===== Helpers de estado/etiquetas =====
   estadoClase(e?: string) {
     switch ((e || '').toLowerCase()) {
       case 'aceptada':  return 'estado aceptada';
@@ -47,7 +52,6 @@ export class EstatusReinscripcionesComponent implements OnInit {
       default:          return 'estado pendiente';
     }
   }
-
   estadoTexto(e?: string) {
     switch ((e || '').toLowerCase()) {
       case 'aceptada':  return 'ACEPTADA';
@@ -56,8 +60,24 @@ export class EstatusReinscripcionesComponent implements OnInit {
     }
   }
 
-  irPagos() {
-    this.router.navigate(['/mis-pagos']);
+  // normalizador y verificador de tipo_pago
+  private norm(v?: string): string {
+    return (v || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')  // quita acentos
+      .trim()
+      .toLowerCase();
+  }
+  private esReinscripcion(value: string): boolean {
+    return this.norm(value) === 'reinscripcion';
   }
 
+  // La más reciente (si la necesitas en el template)
+  get ultima(): Inscripcion | null {
+    return this.reinscripciones.length ? this.reinscripciones[0] : null;
+  }
+
+  irPagos(): void {
+    this.router.navigate(['/mis-pagos']);
+  }
 }

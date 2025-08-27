@@ -1,23 +1,26 @@
 <div class="estatus-container">
   <div class="tarjeta">
-    <h2 class="titulo">Status de inscripción</h2>
+    <h2 class="titulo">Estatus de inscripciones</h2>
 
-    <p>
-      ¡Gracias por tu interés en la <strong><em>Casa de la Cultura Huitztli</em></strong>!
-    </p>
-    <p>
-      Estás a un paso de completar el registro de tu <em><strong>inscripción</strong></em> en alguno de nuestros talleres.
-    </p>
-    <p>Pronto un administrador revisará tu solicitud.</p>
+    <p>¡Gracias por tu interés en la <strong><em>Casa de la Cultura Huitztli</em></strong>!</p>
+    <p>Aquí puedes ver el estado de todas tus <strong>inscripciones</strong>.</p>
 
     <!-- Cargando -->
     <p *ngIf="loading">Cargando…</p>
 
-    <!-- Contenido dinámico -->
-    <ng-container *ngIf="!loading">
-      <!-- Con datos -->
-      <ng-container *ngIf="ultima as insc; else sinDatos">
-        <p class="estado-texto"><strong>Estado</strong></p>
+    <!-- Sin datos -->
+    <ng-container *ngIf="!loading && inscripciones.length === 0">
+      <p class="estado-texto"><strong>Estado</strong></p>
+      <div class="estado-chip pendiente">NO HAY SOLICITUDES DE INSCRIPCIÓN</div>
+    </ng-container>
+
+    <!-- Lista -->
+    <div *ngIf="!loading && inscripciones.length > 0" class="lista">
+      <div class="item" *ngFor="let insc of inscripciones; index as idx">
+        <p class="alumno">
+          <b>Alumno:</b> {{ insc.alumno || ('#' + insc.alumno_id) }}
+        </p>
+
         <div class="estado-chip" [ngClass]="estadoClase(insc.estado)">
           {{ estadoTexto(insc.estado) }}
         </div>
@@ -25,15 +28,10 @@
         <div class="detalle">
           <div><b>Taller:</b> {{ insc.taller || '—' }}</div>
           <div><b>Fecha:</b> {{ insc.fecha_inscripcion ? (insc.fecha_inscripcion | date:'mediumDate') : '—' }}</div>
+          <div><b>Tipo:</b> Inscripción</div>
         </div>
-      </ng-container>
-
-      <!-- Sin datos -->
-      <ng-template #sinDatos>
-        <p class="estado-texto"><strong>Estado</strong></p>
-        <div class="estado-chip pendiente">NO HAY SOLICITUDES</div>
-      </ng-template>
-    </ng-container>
+      </div>
+    </div>
 
     <div class="acciones">
       <button routerLink="/mis-pagos" class="btn btn-lg btn-pagos">Ver mis pagos</button>

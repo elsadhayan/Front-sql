@@ -4,64 +4,117 @@
   </div>
 
   <div class="lado-formulario">
-    <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="formulario-login">
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="formulario-login" novalidate>
       <h5 class="bienvenida">Bienvenido</h5>
       <h2>Crear Cuenta</h2>
-      <mat-form-field appearance="outline">
 
-      <mat-label class="campos">Tipo de usuario</mat-label>
-      <mat-select formControlName="role">
-        <mat-option value="Usuario">Usuario</mat-option>
-
-
-      </mat-select>
-      <mat-error *ngIf="registerForm.get('role')?.invalid && registerForm.get('role')?.touched">
-    Rol requerido.
-  </mat-error>
+      <!-- Rol -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Tipo de usuario</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="Usuario">Usuario</mat-option>
+        </mat-select>
+        <mat-error *ngIf="roleCtrl.hasError('required') && roleCtrl.touched">
+          El rol es obligatorio.
+        </mat-error>
       </mat-form-field>
 
+      <!-- CURP -->
       <p>Ingresa tu CURP</p>
-      <mat-form-field appearance="outline" class="campo">
-        <mat-label class="campos">CURP</mat-label>
+      <mat-form-field appearance="outline" class="w-100 campo">
+        <mat-label>CURP</mat-label>
         <mat-icon matPrefix>person</mat-icon>
-        <input matInput formControlName="curp" maxlength="18" />
-        <mat-error *ngIf="registerForm.get('curp')?.invalid && registerForm.get('curp')?.touched">
-          CURP requerido.
+        <input
+          matInput
+          formControlName="curp"
+          maxlength="18"
+          autocomplete="off"
+          placeholder="CURP (18 caracteres)" />
+        <mat-hint align="start">Exactamente 18 caracteres, mayúsculas y números.</mat-hint>
+
+        <mat-error *ngIf="curpCtrl.hasError('required') && curpCtrl.touched">
+          La CURP es obligatoria.
+        </mat-error>
+        <mat-error *ngIf="(curpCtrl.hasError('minlength') || curpCtrl.hasError('maxlength')) && curpCtrl.touched">
+          La CURP debe tener 18 caracteres.
+        </mat-error>
+        <mat-error *ngIf="curpCtrl.hasError('pattern') && curpCtrl.touched">
+          La CURP no cumple con el formato válido.
         </mat-error>
       </mat-form-field>
 
+      <!-- Contraseña -->
       <p>Ingresa tu Contraseña</p>
-      <mat-form-field appearance="outline" class="campo">
-        <mat-label class="campos">Contraseña</mat-label>
+      <mat-form-field appearance="outline" class="w-100 campo">
+        <mat-label>Contraseña</mat-label>
         <mat-icon matPrefix>lock</mat-icon>
-        <input matInput type="password" formControlName="contrasena" />
-        <mat-error *ngIf="registerForm.get('contrasena')?.invalid && registerForm.get('contrasena')?.touched">
-          Contraseña requerida.
+        <input
+          matInput
+          [type]="hidePass ? 'password' : 'text'"
+          formControlName="contrasena"
+          autocomplete="new-password" />
+        <button mat-icon-button matSuffix type="button" (click)="hidePass = !hidePass" [attr.aria-label]="'Mostrar/Ocultar'">
+          <mat-icon>{{ hidePass ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="passCtrl.hasError('required') && passCtrl.touched">
+          La contraseña es obligatoria.
         </mat-error>
       </mat-form-field>
 
+      <!-- Indicadores compactos -->
+      <div class="indicadores" *ngIf="passCtrl.touched || passCtrl.dirty">
+        <div class="chips">
+          <span class="chip" [class.ok]="passHasMin">8+</span>
+          <span class="chip" [class.ok]="passHasLower">a</span>
+          <span class="chip" [class.ok]="passHasUpper">A</span>
+          <span class="chip" [class.ok]="passHasDigit">0-9</span>
+          <span class="chip" [class.ok]="passHasSymbol">∑</span>
+        </div>
+
+        <div class="fuerza" *ngIf="passVal">
+          <mat-progress-bar
+            [color]="passBarColor"
+            mode="determinate"
+            [value]="(passScore / 5) * 100">
+          </mat-progress-bar>
+          <small class="fuerza-texto">{{ passStrengthLabel }}</small>
+        </div>
+      </div>
+
+      <!-- Confirmación -->
       <p>Confirma tu Contraseña</p>
-      <mat-form-field appearance="outline" class="campo">
-        <mat-label class="campos">Confirmar Contraseña</mat-label>
+      <mat-form-field appearance="outline" class="w-100 campo">
+        <mat-label>Confirmar Contraseña</mat-label>
         <mat-icon matPrefix>lock</mat-icon>
-        <input matInput type="password" formControlName="confirmarContrasena" />
-        <mat-error *ngIf="registerForm.get('confirmarContrasena')?.invalid && registerForm.get('confirmarContrasena')?.touched">
-          Confirmación requerida.
+        <input
+          matInput
+          [type]="hidePass2 ? 'password' : 'text'"
+          formControlName="confirmarContrasena"
+          autocomplete="new-password" />
+        <button mat-icon-button matSuffix type="button" (click)="hidePass2 = !hidePass2" [attr.aria-label]="'Mostrar/Ocultar'">
+          <mat-icon>{{ hidePass2 ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+
+        <mat-error *ngIf="confirmCtrl.hasError('required') && confirmCtrl.touched">
+          La confirmación es obligatoria.
         </mat-error>
-        <mat-error *ngIf="registerForm.value.contrasena !== registerForm.value.confirmarContrasena && registerForm.get('confirmarContrasena')?.touched">
+        <mat-error *ngIf="registerForm.hasError('passwordsDontMatch') && confirmCtrl.touched">
           Las contraseñas no coinciden.
         </mat-error>
       </mat-form-field>
 
-
-
-      <button mat-raised-button class="btn-login" color="primary" type="submit">
-        Crear Cuenta
+      <button
+        mat-raised-button
+        class="btn-login"
+        color="primary"
+        type="submit"
+        [disabled]="registerForm.invalid || submitting">
+        {{ submitting ? 'Creando…' : 'Crear Cuenta' }}
       </button>
 
       <p class="registro-link">
         ¿Ya tienes cuenta?
-        <a routerLink="/login" >Iniciar sesión</a>
+        <a routerLink="/login">Iniciar sesión</a>
       </p>
     </form>
   </div>

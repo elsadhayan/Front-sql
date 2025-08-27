@@ -48,15 +48,13 @@ export class InicioSesionComponent implements OnInit {
 
   ngOnInit(): void {
     this.authService.pingLaravel().subscribe({
-      next: (res) => console.log('✔ Conectado con Laravel:', res),
-      error: (err) => console.error('❌ No se pudo conectar con Laravel:', err)
+
     });
 
     try {
       const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
       const id = localStorage.getItem('usuario_id');
-      console.log('📌 Usuario logeado:', usuario);
-      console.log('📌 ID del usuario:', id);
+
     } catch {
       console.warn('No se pudo leer "usuario" de localStorage.');
     }

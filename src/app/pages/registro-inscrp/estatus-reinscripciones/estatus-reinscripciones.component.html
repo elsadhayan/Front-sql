@@ -6,18 +6,26 @@
       ¡Gracias por tu interés en la <strong><em>Casa de la Cultura Huitztli</em></strong>!
     </p>
     <p>
-      Estás a un paso de completar el registro de tu <em><strong>reinscripción</strong></em> en alguno de nuestros talleres.
+      Aquí puedes ver el estado de todas tus <strong>reinscripciones</strong>.
     </p>
-    <p>Pronto un administrador revisará tu solicitud.</p>
 
     <!-- Cargando -->
     <p *ngIf="loading">Cargando…</p>
 
-    <!-- Contenido dinámico -->
-    <ng-container *ngIf="!loading">
-      <!-- Con datos -->
-      <ng-container *ngIf="ultima as insc; else sinDatos">
-        <p class="estado-texto"><strong>Estado</strong></p>
+    <!-- Sin datos -->
+    <ng-container *ngIf="!loading && reinscripciones.length === 0">
+      <p class="estado-texto"><strong>Estado</strong></p>
+      <div class="estado-chip pendiente">NO HAY SOLICITUDES DE REINSCRIPCIÓN</div>
+    </ng-container>
+
+    <!-- Lista de reinscripciones -->
+    <div *ngIf="!loading && reinscripciones.length > 0" class="lista">
+      <div class="item" *ngFor="let insc of reinscripciones; index as idx">
+        <p class="alumno">
+          <b>Alumno:</b>
+          {{ insc.alumno || ('#' + insc.alumno_id) }}
+        </p>
+
         <div class="estado-chip" [ngClass]="estadoClase(insc.estado)">
           {{ estadoTexto(insc.estado) }}
         </div>
@@ -28,15 +36,10 @@
             <b>Fecha:</b>
             {{ insc.fecha_inscripcion ? (insc.fecha_inscripcion | date:'mediumDate') : '—' }}
           </div>
+          <div><b>Tipo:</b> Reinscripción</div>
         </div>
-      </ng-container>
-
-      <!-- Sin datos -->
-      <ng-template #sinDatos>
-        <p class="estado-texto"><strong>Estado</strong></p>
-        <div class="estado-chip pendiente">NO HAY SOLICITUDES</div>
-      </ng-template>
-    </ng-container>
+      </div>
+    </div>
 
     <div class="acciones">
       <button routerLink="/mis-pagos" class="btn btn-lg btn-pagos">Ver mis pagos</button>
